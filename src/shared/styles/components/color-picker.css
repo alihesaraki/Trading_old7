@@ -1,0 +1,145 @@
+@layer components {
+
+/* ==========================================================================
+   Colour picker (.cpk): the ONE popover for choosing a colour. Indicator
+   settings, drawing settings, the floating drawing toolbar and chart Settings
+   all render the same markup (ColorPalette.panel in ui-kit/color-palette.js).
+
+     .cpk
+       .ipal .cp   8 x 8 swatch grid  (.cp-sw buttons, .cp-box fill)
+       label       HEX field          (.ihex)
+       .iopacity   opacity slider     (input[type=range] + output)
+
+   Position and stacking come from the host (color-panel-placement.js, or the
+   toolbar rule in drawings.css). Size, colour and state live here, in --cpk-*
+   tokens. JS-only hooks (.icolor-panel, .dr-color-panel, #stPal) are not styled.
+   ========================================================================== */
+
+.cpk {
+    --cpk-surface: var(--pn);
+    --cpk-field: #0a111e;
+    --cpk-w: 156px;
+    --cpk-pad: var(--sp-2);
+    --cpk-gap: var(--sp-2);
+    --cpk-cell-gap: var(--sp-0-75);
+    --cpk-ctl-h: 24px;
+    --cpk-fs: var(--fs-xs);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpk-gap);
+    box-sizing: border-box;
+    inline-size: var(--cpk-w);
+    max-inline-size: calc(100vw - var(--sp-4) - var(--safe-left, 0px) - var(--safe-right, 0px));
+    padding: var(--cpk-pad);
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--bd);
+    border-radius: var(--r-lg);
+    background: var(--cpk-surface);
+    box-shadow: var(--shadow);
+    color: var(--mu);
+    font-size: var(--cpk-fs);
+    line-height: 1.2;
+    color-scheme: dark;
+}
+.cpk[hidden] { display: none; }
+
+/* Touch screens and phones: slightly larger cells and controls, still compact enough to never scroll. */
+@media (pointer: coarse), (max-width: 743px) {
+    .cpk {
+        --cpk-w: 184px;
+        --cpk-cell-gap: var(--sp-1);
+        --cpk-ctl-h: 32px;
+        --cpk-fs: var(--fs-sm);
+        overflow: visible;
+    }
+}
+
+/* ---- Swatch grid --------------------------------------------------------------- */
+.cpk .ipal {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: var(--cpk-cell-gap);
+    inline-size: 100%;
+    margin: 0;
+}
+.cpk .cp-sw {
+    display: block;
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: 0;
+    block-size: auto;
+    min-block-size: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-xs);
+    background: none;
+    font-size: 0;
+    cursor: pointer;
+}
+.cpk .cp-sw > * { pointer-events: none; }
+.cpk .cp-box {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: none;
+    block-size: 100%;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .5); /* keeps white and black visible on any surface */
+}
+.cpk .cp-sw:hover,
+.cpk .cp-sw:focus-visible { outline: 2px solid var(--tx-strong); outline-offset: 1px; }
+.cpk .cp-sw.cp-copied { outline: 2px solid var(--ok); outline-offset: 1px; }
+
+/* ---- HEX and opacity ------------------------------------------------------------- */
+.cpk label,
+.cpk .iopacity {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-block-size: var(--cpk-ctl-h);
+    color: var(--mu);
+    white-space: nowrap;
+}
+.cpk .iopacity { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+
+.cpk .ihex {
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: 0;
+    block-size: var(--cpk-ctl-h);
+    min-block-size: 0;
+    padding: 0 var(--sp-2);
+    border: 1px solid var(--bd);
+    border-radius: var(--r-sm);
+    background: var(--cpk-field);
+    color: var(--tx);
+    font: inherit;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    outline: 0;
+}
+.cpk .ihex:hover { border-color: var(--bd-strong); }
+.cpk .ihex:focus { border-color: var(--acc); }
+.cpk .ihex:focus-visible { outline: 0; }
+
+.cpk .iopacity input[type=range] {
+    inline-size: 100%;
+    min-block-size: 0;
+    margin: 0;
+    accent-color: var(--acc);
+}
+.cpk .iopacity output {
+    min-inline-size: 3ch;
+    color: var(--tx);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+}
+
+/* iOS zooms into fields below 16px. */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    .cpk .ihex { font-size: 1rem; }
+}
+
+}

@@ -1,0 +1,178 @@
+@layer layout {
+  #main {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  #scaleWarning {
+    position: absolute;
+    z-index: var(--z-menu);
+    top: var(--sp-3);
+    left: 50%;
+    max-width: min(520px, calc(100% - var(--sp-6)));
+    transform: translateX(-50%);
+    padding: var(--sp-2) var(--sp-3);
+    border: 1px solid #8b6a32;
+    border-radius: var(--r-md);
+    background: var(--warm-bg);
+    color: var(--warm-text);
+    font-size: var(--fs-xs);
+    line-height: 1.4;
+    box-shadow: var(--shadow);
+  }
+  #scaleWarning[hidden] { display: none; }
+}
+
+/* ==========================================================================
+   Header (#bar): the chart tool row. The ONLY place that styles it.
+
+     #bar  >  #drawingToggle  #tfs  #btnTf  #btnType  #btnInd  #btnAlert  #btnReplay  #btnMulti
+
+   Two layouts, one set of rules:
+     Desktop / tablet   38px row (as tall as the watchlist header). Every timeframe is a
+                        text button in #tfs; the tools are icon buttons pushed to the right.
+     Phone              #tfs is replaced by the #btnTf picker and the drawing toggle appears;
+                        every tool takes an equal, full-height share of the row.
+   Sizes come from the --bar-* tokens; the breakpoint only swaps their values.
+   ========================================================================== */
+@layer components {
+  #bar {
+    --bar-h: 38px;
+    --bar-ico: 18px;
+    --bar-tool-w: 38px;
+    --bar-tool-h: 32px;
+    --bar-tool-r: var(--r-sm);
+    --bar-tf-h: 30px;
+
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--sp-0-5);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--bar-h);
+    padding-inline: var(--sp-2);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    border-block-end: 1px solid var(--bd);
+    background: var(--bg);
+    white-space: nowrap;
+  }
+  #bar::-webkit-scrollbar { display: none; }
+
+  /* ---- Buttons: one look for every tool ---------------------------------------- */
+  #bar > button {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    inline-size: var(--bar-tool-w);
+    min-inline-size: 0;
+    block-size: var(--bar-tool-h);
+    min-block-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--bar-tool-r);
+    background: none;
+    color: var(--ico);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--dur-fast), color var(--dur-fast);
+  }
+  #bar > button:hover { background: var(--pn-hover); color: var(--tx-strong); }
+  #bar > button:focus-visible { outline: 2px solid var(--acc-tx); outline-offset: -2px; }
+  #bar > button[aria-expanded="true"] { background: var(--pn-hover); color: var(--tx-strong); }
+  #bar > button[aria-pressed="true"] { background: var(--acc-bg); color: var(--acc-tx); }
+  #bar > button span:not(.ct-ico) { display: none; } /* labels live in title / aria-label; the row is icon-only */
+
+  /* One icon size for every tool. */
+  #bar > button > svg,
+  #bar #btnType .ct-ico { inline-size: var(--bar-ico); block-size: var(--bar-ico); }
+  #bar #btnInd::before {
+    content: "";
+    flex: none;
+    inline-size: var(--bar-ico);
+    block-size: var(--bar-ico);
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l5-6 4 3 6-8'/%3E%3Cpath d='M18 14v6M15 17h6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l5-6 4 3 6-8'/%3E%3Cpath d='M18 14v6M15 17h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* The tools sit right after the timeframes; the chart-type button opens that group. */
+  #bar #btnType { margin-inline-start: var(--sp-2); }
+
+  /* Phone-only controls are hidden here and shown in the phone block below. */
+  #bar #drawingToggle,
+  #bar #btnTf { display: none; }
+
+  /* ---- Timeframes: a text strip that scrolls instead of overlapping the tools ------ */
+  #tfs {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--sp-0-5);
+    min-inline-size: 0;
+    margin-inline-end: var(--sp-1);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  #tfs::-webkit-scrollbar { display: none; }
+  #tfs button {
+    flex: none;
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: 34px;
+    block-size: var(--bar-tf-h);
+    min-block-size: 0;
+    padding: 0 var(--sp-2);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--tx-soft);
+    font: inherit;
+    font-size: var(--fs-base);
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--dur-fast), color var(--dur-fast);
+  }
+  #tfs button:hover { background: var(--pn-hover); color: var(--tx-strong); }
+  #tfs button:focus-visible { outline: 2px solid var(--acc-tx); outline-offset: -2px; }
+  #tfs button.on { background: var(--acc-bg); color: var(--acc-tx); }
+
+  #bar .sep { display: none; }
+
+  /* ---- Phone and landscape phone ----------------------------------------------------- */
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #bar {
+      --bar-h: clamp(44px, 10vh, 48px);
+      --bar-ico: 20px;
+      --bar-tool-r: 0;
+
+      gap: 0;
+      padding-inline: 0;
+    }
+    #tfs { display: none; } /* the #btnTf picker replaces the strip */
+    #bar #drawingToggle,
+    #bar #btnTf { display: inline-flex; }
+    #bar > button {
+      flex: 1 1 0;
+      inline-size: auto;
+      block-size: 100%;
+      margin: 0;
+    }
+    #bar > button:hover { background: none; color: var(--ico); }
+    #bar > button:active,
+    #bar > button[aria-expanded="true"] { background: var(--pn-hover); color: var(--tx-strong); }
+    #bar > button[aria-pressed="true"] { background: var(--acc-bg); color: var(--acc-tx); }
+    #bar > button:focus-visible { outline-offset: -3px; }
+    #bar #btnType { margin-inline-start: 0; }
+  }
+}

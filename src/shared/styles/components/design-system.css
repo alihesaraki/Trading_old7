@@ -1,0 +1,571 @@
+/* ==========================================================================
+   Unified design system — laptop / desktop (fine pointer, >= 744px wide)
+
+   One source of truth for control sizing, spacing, typography and the shared
+   panel structure (header / tabs / body / footer). It is loaded LAST so the
+   per-feature stylesheets keep their layout, while every dimension that must
+   be identical across Settings, Indicator, Drawing, Alert and Confirm windows
+   is defined here, once, through the --ds-* tokens.
+
+   Touch and phone sizing (44px targets, 16px fields) is intentionally left to
+   mobile.css and the per-feature touch blocks: only layout adapts to the
+   screen, never the visual language.
+
+   Rule of thumb when adding a control: use a --ds-* token, never a new number.
+   ========================================================================== */
+
+@layer components {
+
+@media (min-width: 744px) and (pointer: fine) {
+
+:root {
+    /* Surfaces */
+    --ds-surface: #111a2c;
+    --ds-field: #0a111e;
+    --ds-panel-shadow: 0 18px 48px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .35);
+
+    /* Control sizes: one height for every field, button, select and icon button */
+    --ds-ctl-h: 28px;
+    --ds-ctl-px: var(--sp-2);          /* field horizontal padding */
+    --ds-btn-px: var(--sp-3);          /* button horizontal padding */
+    --ds-radius: var(--r-md);          /* controls */
+    --ds-radius-panel: var(--r-xl);    /* windows and dialogs */
+    --ds-check: 16px;                  /* checkbox / radio */
+    --ds-switch-w: 36px;
+    --ds-switch-h: 20px;
+    --ds-icon: 16px;                   /* icons inside panels and floating toolbars */
+
+    /* Spacing scale used by panels (4px grid) */
+    --ds-gap: var(--sp-2);             /* between controls and rows */
+    --ds-gap-tight: var(--sp-1);       /* between buttons, tabs, chips */
+    --ds-pad-x: var(--sp-4);           /* horizontal padding of header, tabs, body, footer */
+    --ds-pad-y: var(--sp-3);           /* vertical padding of body */
+    --ds-row-h: 32px;                  /* label + control row */
+    --ds-head-h: 40px;
+    --ds-label-w: 112px;               /* label column of label/control grids */
+
+    /* Typography */
+    --ds-fs-title: var(--fs-base);     /* window titles */
+    --ds-fs-body: var(--fs-sm);        /* labels, values, menu items, tabs */
+    --ds-fs-small: var(--fs-xs);       /* buttons, helper and meta text */
+    --ds-fs-section: 0.6875rem;        /* section captions */
+    --ds-lh: 1.4;
+
+    /* Existing local tokens that must follow the system */
+    --rp-target: var(--ds-ctl-h);
+}
+
+/* ---- 1. Window shell: same frame, radius, surface and shadow --------------- */
+#alertPanel, .cf-box {
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--ds-radius-panel);
+    background: var(--ds-surface);
+    box-shadow: var(--ds-panel-shadow);
+    color: var(--tx);
+    font-size: var(--ds-fs-body);
+    line-height: var(--ds-lh);
+}
+
+/* Compact windows share one width; form windows share another (tokens.css). */
+
+/* ---- 2. Header: height, padding, title and close button -------------------- */
+
+/* Close / header icon buttons: one square control */
+#alertPanel .al-icon-btn {
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--ds-ctl-h);
+    min-inline-size: 0;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ds-radius);
+    background: transparent;
+    color: var(--ico);
+    font-size: var(--ds-fs-body);
+    line-height: 1;
+}
+#alertPanel .al-icon-btn:hover, #alertPanel .al-icon-btn.active {
+    background: var(--pn-hover);
+    color: var(--tx-strong);
+}
+
+/* ---- 3. Tabs: one strip, one tab geometry --------------------------------- */
+#alertPanel .al-tabs {
+    align-items: center;
+    gap: var(--ds-gap-tight);
+    padding: var(--sp-1-5) var(--ds-pad-x);
+    border-block-end: 1px solid var(--bd);
+}
+#alertPanel .al-tabs { cursor: grab; }
+/* The grip graphic was designed for a taller strip; the shared strip needs no extra top room. */
+#alertPanel .al-tabs::before { display: none; }
+
+:is(#alertPanel .al-tab) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ds-gap);
+    min-block-size: 0;
+    block-size: var(--ds-ctl-h);
+    padding: 0 var(--sp-2-5);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--mu);
+    font-size: var(--ds-fs-body);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+}
+:is(#alertPanel .al-tab):hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+:is(#alertPanel .al-tab.selected) {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+/* Sidebar tabs stay a vertical rail: same item height, full-width items. */
+.dr-fbb svg, #alertPanel .al-icon-btn svg { inline-size: var(--ds-icon); block-size: var(--ds-icon); }
+
+/* ---- 4. Body: padding, row rhythm, labels, section captions --------------- */
+
+/* Labels */
+.al-channel-name {
+    color: var(--tx-soft);
+    font-size: var(--ds-fs-body);
+    font-weight: 400;
+    line-height: var(--ds-lh);
+}
+
+/* Helper / meta text */
+
+/* Section captions */
+.dr-fh, #alertPanel .al-section-head {
+    color: var(--mu);
+    font-size: var(--ds-fs-section);
+    font-weight: 600;
+    letter-spacing: .06em;
+    line-height: var(--ds-lh);
+}
+
+/* ---- 5. Fields: inputs, selects, colour chip -------------------------------- */
+.dr-fb select, #alertPanel .al-inline-price {
+    box-sizing: border-box;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    padding: 0 var(--ds-ctl-px);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--ds-radius);
+    background: var(--ds-field);
+    color: var(--tx);
+    font-size: var(--ds-fs-body);
+    font-weight: 400;
+    line-height: 1.2;
+    outline: 0;
+}
+
+.dr-ta {
+    padding: var(--sp-1-5) var(--ds-ctl-px);
+    border-radius: var(--ds-radius);
+    background: var(--ds-field);
+    font-size: var(--ds-fs-body);
+    line-height: var(--ds-lh);
+}
+
+/* Colour chip button */
+input[type=color] { inline-size: var(--ds-ctl-h); block-size: var(--ds-ctl-h); border-radius: var(--ds-radius); }
+.dr-fb input[type=color] { inline-size: var(--ds-ctl-h); }
+
+/* Checkbox / radio: one size everywhere */
+#alertPanel .al-row-select, input[type=radio] {
+    inline-size: var(--ds-check);
+    block-size: var(--ds-check);
+    margin: 0;
+    accent-color: var(--acc);
+}
+#alertPanel .al-alert-row { --al-select-size: var(--ds-check); }
+
+/* Toggle switch (indicator booleans) */
+
+/* Segmented control and stepper follow the same height/radius */
+
+/* ---- 6. Buttons: one geometry, three emphases ------------------------------ */
+.cf-btn, .cf-pop-box .cf-btn, .al-popup-actions button, .al-undo-action, #alertPanel .al-actions button, #alertPanel .al-create-quick, #alertPanel .al-mark-read, #alertPanel .al-clear-log, #alertPanel button.al-empty-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1-5);
+    box-sizing: border-box;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    padding: 0 var(--ds-btn-px);
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--ds-radius);
+    background: transparent;
+    box-shadow: none;
+    color: var(--tx);
+    font-family: inherit;
+    font-size: var(--ds-fs-small);
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+:is(.cf-btn, .al-popup-actions button, .al-undo-action, #alertPanel .al-actions button, #alertPanel .al-mark-read):hover:not(:disabled) {
+    background: var(--pn-hover);
+    color: var(--tx-strong);
+}
+
+/* Primary */
+.al-popup-actions .al-popup-open, #alertPanel .al-create-quick, #alertPanel button.al-empty-create {
+    border-color: var(--acc);
+    background: var(--acc);
+    color: var(--tx-strong);
+}
+.al-popup-actions .al-popup-open:hover, #alertPanel .al-create-quick:hover, #alertPanel button.al-empty-create:hover {
+    border-color: var(--acc-hover);
+    background: var(--acc-hover);
+    color: var(--tx-strong);
+}
+
+/* Quiet (reset / dismiss / tertiary) */
+.al-popup-actions .al-popup-dismiss {
+    border-color: transparent;
+    background: transparent;
+    color: var(--mu);
+}
+.al-popup-actions .al-popup-dismiss:hover { background: var(--pn-hover); color: var(--tx); }
+
+/* Destructive */
+.cf-danger, #alertPanel .al-actions .al-del, #alertPanel .al-clear-log { color: var(--al-danger-tx, var(--dn)); }
+.cf-danger { border-color: transparent; background: var(--dn); color: var(--tx-strong); }
+.cf-danger:hover { background: var(--danger); color: var(--tx-strong); }
+#alertPanel .al-clear-log { border-color: rgba(242, 54, 69, .45); }
+#alertPanel .al-clear-log:hover:not(:disabled):hover:not(:disabled) { border-color: var(--dn); background: var(--al-danger-bg); }
+#alertPanel .al-actions .al-del { border-color: transparent; }
+
+/* Footer: same padding, divider, spacing; secondary on the left, confirmation on the right */
+.cf-row { gap: var(--ds-gap); margin-block-start: var(--ds-pad-y); }
+.cf-box { padding: var(--ds-pad-y) var(--ds-pad-x); }
+.cf-title { font-size: var(--ds-fs-body); }
+.cf-text { font-size: var(--ds-fs-small); }
+.cf-pop-box { border-radius: var(--r-lg); }
+
+/* Rows of compact action buttons / chips */
+#alertPanel .al-actions { gap: var(--ds-gap-tight); }
+#alertPanel .al-filter-chip {
+    block-size: var(--ds-ctl-h);
+    padding: 0 var(--sp-2-5);
+    font-size: var(--ds-fs-small);
+}
+#alertPanel .al-toolbar { gap: var(--ds-gap-tight); padding: var(--ds-gap) var(--sp-3); }
+#alertPanel .al-search-wrap { inline-size: var(--ds-ctl-h); max-inline-size: var(--ds-ctl-h); block-size: var(--ds-ctl-h); }
+#alertPanel .al-search-wrap .al-icon-btn { flex-basis: var(--ds-ctl-h); }
+
+/* ---- 7. Floating drawing toolbar and left toolbar -------------------------- */
+.dr-fb {
+    gap: var(--ds-gap-tight);
+    padding: var(--sp-1);
+    border-radius: var(--r-lg);
+    box-shadow: var(--ds-panel-shadow);
+}
+/* Each control group (colour pickers, line width/style, actions) gets a thin rule instead of
+   raw gaps, so a bar with several groups reads as sections rather than a loose row of icons. */
+.dr-fb > .dr-float-color:not(:first-child),
+.dr-fb > select:not(:first-child),
+.dr-fb > .dr-fbb:first-of-type {
+    position: relative;
+    margin-inline-start: var(--ds-gap-tight);
+    padding-inline-start: var(--ds-gap-tight);
+}
+.dr-fb > .dr-float-color:not(:first-child)::before,
+.dr-fb > select:not(:first-child)::before,
+.dr-fb > .dr-fbb:first-of-type::before {
+    content: "";
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: 0;
+    inline-size: 1px;
+    background: var(--bd);
+}
+.dr-fb .sw-chip.icolor-toggle {
+    display: grid;
+    place-items: center;
+    inline-size: var(--ds-ctl-h);
+    block-size: var(--ds-ctl-h);
+    padding: 0;
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--ds-radius);
+    background: var(--ds-field);
+    overflow: hidden;
+}
+.dr-fb .sw-chip.icolor-toggle:hover { border-color: var(--mu); }
+.dr-fb .sw-chip.icolor-toggle[aria-expanded="true"] {
+    border-color: var(--acc);
+    box-shadow: 0 0 0 2px var(--acc-bg);
+}
+.dr-fb .icolor-swatch {
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .35);
+}
+.dr-fbb {
+    inline-size: var(--ds-ctl-h);
+    block-size: var(--ds-ctl-h);
+    padding: 0;
+    border-radius: var(--ds-radius);
+    transition: background-color .12s ease, color .12s ease;
+}
+.dr-fbb:active:not(:disabled) { background: var(--acc-bg); }
+.dr-fbb.dr-alert-action.is-active:active { background: rgba(240, 185, 11, .3); }
+.dr-fb select {
+    border-color: var(--bd-strong);
+    font-size: var(--ds-fs-small);
+    cursor: pointer;
+}
+.dr-fb select:hover { border-color: var(--mu); }
+.dr-b { inline-size: 32px; block-size: 32px; border-radius: var(--ds-radius); }
+
+/* Selection handles: one design for every drawing type */
+.dr-h { fill: var(--bg); stroke: var(--acc); stroke-width: 1.5; }
+.dr-h.lk { stroke: var(--mu); }
+
+/* ---- 8. Menus: one item height, padding and type scale --------------------- */
+#imenu, #typemenu, #ctx, .dr-fly, .dr-menu, #alertPanel .al-sort-menu, #alertPanel .al-more-menu {
+    padding: var(--sp-1);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow);
+}
+#imenu button, #typemenu button, #ctx button, .dr-fly button, .dr-menu button, #alertPanel .al-sort-option, #alertPanel .al-more-menu button, #alertPanel .al-menu-check, #alertPanel .al-filter-menu button.al-menu-check {
+    box-sizing: border-box;
+    min-block-size: var(--ds-ctl-h);
+    block-size: var(--ds-ctl-h);
+    padding-block: 0;
+    padding-inline: var(--sp-3);
+    gap: var(--ds-gap);
+    border-radius: var(--r-sm);
+    font-size: var(--ds-fs-body);
+    line-height: 1.2;
+}
+#imenu button, #typemenu button, #ctx button, .dr-fly button, .dr-menu button { block-size: auto; }
+#alertPanel .al-sort-option.al-sort-group-start, #alertPanel .al-menu-separated { block-size: calc(var(--ds-ctl-h) + var(--sp-1)); }
+#alertPanel .al-menu-check { padding-inline-start: var(--sp-7-5); }
+#alertPanel .al-filter-menu button.al-menu-check { padding-inline: var(--sp-2-5); }
+#alertPanel .al-sort-menu, #alertPanel .al-more-menu { padding-inline: 0; }
+
+/* ---- 9. Interaction states: hover, focus, disabled, error, loading ---------- */
+
+.dr-fb select:focus-visible {
+    border-color: var(--acc-tx);
+    outline: 2px solid var(--acc-tx);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+:is(.cf-btn, .al-popup-actions button, .dr-fbb, .dr-b, #alertPanel .al-tab, #alertPanel .al-icon-btn, #alertPanel button.al-empty-create, #alertPanel .al-create-quick):focus-visible {
+    outline: 2px solid var(--acc-tx);
+    outline-offset: 1px;
+}
+
+:is(.cf-btn, .al-popup-actions button, .dr-fbb, #alertPanel .al-actions button, #alertPanel .al-create-quick):disabled, :is(input, select, textarea):disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+:is(input, select, textarea)[aria-invalid=true] { border-color: var(--dn); }
+:is(input, select, textarea)[aria-invalid=true]:focus-visible { outline-color: var(--dn); }
+
+:is(button, input, select)[aria-busy=true] { cursor: progress; opacity: .6; pointer-events: none; }
+
+
+/* ---- 11. Watchlist toggle, indicator legend collapse ----------------------------- */
+
+/* Desktop toggle geometry follows the shell header. */
+#side #btnWatch, body > #btnWatch {
+    inline-size: var(--ds-ctl-h);
+    min-inline-size: 0;
+    block-size: var(--ds-ctl-h);
+    min-block-size: 0;
+    margin: 0;
+}
+#btnWatch svg { inline-size: 18px; block-size: 18px; }
+body.watchlist-hidden > #btnWatch { inset-block-start: 0; }
+
+/* Indicator legend collapse button and row buttons share the legend row height (--legend-row-h, set on #lg). */
+.lh button {
+    inline-size: var(--legend-row-h, 22px);
+    min-inline-size: 0;
+    block-size: var(--legend-row-h, 22px);
+    min-block-size: 0;
+}
+.lh button svg { inline-size: 12px; block-size: 12px; }
+.lb button { min-inline-size: var(--legend-row-h, 22px); block-size: var(--legend-row-h, 22px); }
+
+/* Alert manager: not resizable; its size follows the viewport so it fits every laptop screen. */
+#alertPanel {
+    resize: none;
+    inline-size: clamp(340px, 28vw, 420px);
+    block-size: clamp(320px, 72dvh, 640px);
+    max-inline-size: calc(100vw - var(--sp-6) - var(--safe-left) - var(--safe-right));
+    max-block-size: calc(100dvh - var(--sp-6) - var(--safe-top) - var(--safe-bottom));
+}
+
+/* Drawing settings: one alignment rule. Labels sit left and vertically centred on the control;
+   inputs fill the control column, chips and checkboxes start at its left edge. */
+
+/* Drawing settings rows: label on the left, one fixed-size control box on the right. Colour, text colour, width and style
+   share the same box, so every row has the same width, height and right edge. */
+/* Numbers and the line-style value are centred in their boxes. */
+
+/* Watchlist search: the input fills its wrapper so the clear button sits inside it
+   (forms.css is in a later cascade layer than watchlist.css and used to cap #q at 110px). */
+#searchWrap #q { block-size: var(--ds-ctl-h); }
+
+/* ---- 10. Compact windows on short laptop screens ---------------------------- */
+/* Windows scroll inside their own body, so header, tabs and footer stay reachable. */
+@media (max-height: 760px) {
+    :root { --ds-head-h: 36px; --ds-pad-y: var(--sp-2); }
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #alertPanel *, .al-create-dialog * { transition: none; animation: none; }
+}
+
+
+@media (min-width: 1024px) and (max-width: 1600px) and (pointer: fine) {
+    :root:not(.pane) { --dtb: 40px; }
+    .dr-tb { inline-size: var(--dtb); }
+}
+
+/* Reserve actual space for the final column's arrow, rather than painting it past the edge. */
+#cols span[data-k=c]::after { width: auto; flex: none; }
+
+@media (min-width: 744px) and (pointer: fine) {
+    :is(.dr-fb) .icolor-toggle {
+        position: relative; box-sizing: border-box; flex: none; overflow: hidden;
+        inline-size: 20px; block-size: 20px; min-inline-size: 20px; min-block-size: 20px;
+        padding: 0; gap: 0; font-size: 0; border: 0; border-radius: 4px;
+    }
+    :is(.dr-fb) .icolor-toggle > .icolor-swatch {
+        position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%;
+        margin: 0; border-radius: inherit; border: 0; box-shadow: inset 0 0 0 1px rgba(128,128,128,.45);
+    }
+    .dr-fb .icolor-toggle .dr-fb-label { display: none; }
+}
+
+/* Let the input set the wrapper height and keep the clear control inside it. */
+#searchWrap { align-self: center; }
+#searchWrap #clearSearch {
+    box-sizing: border-box;
+    inline-size: min(26px, calc(100% - 8px));
+    block-size: min(26px, calc(100% - 4px));
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+}
+#searchWrap #q { inline-size: 100%; max-inline-size: none; padding-inline-end: 30px; }
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    #searchWrap #q { padding-inline: 42px 34px; }
+}
+}
+
+
+
+/* Mobile polish — keep the drawing rail and its menus inside the chart viewport,
+   and use a genuinely compact alert manager on phone-sized screens. */
+@layer components {
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    /* The mobile tab bar replaces every watchlist hide/show affordance. */
+    #btnWatch, #bar #btnWatch, body > #btnWatch { display: none !important; }
+
+    /* Drawing tools: one compact, non-wrapping row; no page-level horizontal overflow. */
+    .dr-tb {
+      inset-inline: 0 !important;
+      inset-block: auto 0 !important;
+      display: none;
+      flex-flow: row nowrap;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 2px;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      block-size: var(--tb-h, 44px);
+      padding: 2px max(4px, var(--safe-left)) 2px max(4px, var(--safe-right));
+      box-sizing: border-box;
+      overflow: hidden;
+      border-block-start: 1px solid var(--bd);
+      border-inline: 0;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+    }
+    body.m-tools .dr-tb { display: flex; }
+    .dr-tb .dr-b {
+      flex: 1 1 0;
+      inline-size: auto;
+      min-inline-size: 30px;
+      max-inline-size: 42px;
+      block-size: 38px;
+      min-block-size: 0;
+      border-radius: 7px;
+    }
+    .dr-tb .dr-b svg { inline-size: 18px; block-size: 18px; }
+    .dr-tb .dr-sep {
+      flex: 0 0 1px;
+      inline-size: 1px;
+      block-size: 22px;
+      margin: 0 1px;
+    }
+    .dr-fly {
+      min-inline-size: 0;
+      inline-size: min(224px, calc(100vw - var(--safe-left) - var(--safe-right) - 16px));
+      max-inline-size: calc(100vw - var(--safe-left) - var(--safe-right) - 16px);
+      max-block-size: min(52dvh, 360px);
+      box-sizing: border-box;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 9px;
+    }
+    .dr-fly button {
+      min-inline-size: 0;
+      min-block-size: 34px;
+      padding: 6px 9px;
+      gap: 8px;
+      font-size: 0.75rem;
+      white-space: normal;
+    }
+    .dr-fly button svg { flex: none; inline-size: 17px; block-size: 17px; }
+    .dr-fly em { font-size: 0.625rem; }
+    .dr-fh { padding: 6px 9px; font-size: 0.625rem; }
+    #cw, #main { min-inline-size: 0; max-inline-size: 100vw; overflow: hidden; }
+    body { overflow-x: clip; }
+
+  }
+}
+
+
+/* ---- 12. Watchlist text sizes ----------------------------------------------------
+   Symbol, price and change text and the column header share one size scale for every screen. Row heights stay as they
+   are because the virtual scroller measures them. The #list / #cols prefix out-ranks the older per-breakpoint rules in
+   watchlist.css and mobile.css, so this single block sets the sizes. */
+@layer components {
+    #cols { font-size: clamp(0.75rem, 1.6vw, 0.875rem); }
+    #list .row .nm { font-size: clamp(0.875rem, 1.9vw, 0.9375rem); }
+    #list .row .p, #list .row .c { font-size: 0.9375rem; }
+    #list .row .nm.long { font-size: 0.8438rem; }
+    #list .row .nm.xlong { font-size: 0.8125rem; }
+    #list .row > .coin-badge { inline-size: 18px; block-size: 18px; }
+
+    @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+        #list .row .nm { font-size: 1rem; }
+        #list .row .p, #list .row .c { font-size: 1.0625rem; }
+    }
+
+    @media (max-width: 380px) {
+        #list .row .nm, #list .row .p, #list .row .c { font-size: 0.9688rem; }
+    }
+}

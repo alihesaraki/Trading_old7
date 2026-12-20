@@ -1,0 +1,6 @@
+node_modules/
+_pages/
+.pages-stage-*/
+.env
+.env.*
+!.env.example

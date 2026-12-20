@@ -1,0 +1,271 @@
+/* ==========================================================================
+   Drawing tools: SVG geometry, left toolbar, floating selection toolbar,
+   settings dialog, text annotations, and tool-specific cursors.
+   ========================================================================== */
+
+@layer components {
+
+/* SVG geometry is paint-only; pointer events are handled by the controller on the chart surface for consistent hit testing. */
+.dr-svg {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--dtb);
+    z-index: var(--z-base-mid);
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.dr-svg text {
+    pointer-events: none;
+}
+
+.dr-h {
+    fill: var(--bg);
+    stroke: var(--acc);
+    stroke-width: 2;
+}
+
+.dr-h.lk {
+    stroke: var(--mu);
+}
+
+/* Left toolbar ------------------------------------------------------------ */
+/* The left rail reserves --dtb pixels in chart layers; multichart moves one shared rail outside each cell. */
+.dr-tb {
+    position: absolute;
+    inset-block-start: 0;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    z-index: var(--z-dropdown);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(var(--sp-0-5), 0.8vw, var(--sp-1));
+    inline-size: var(--dtb);
+    padding: clamp(var(--sp-1-5), 1vw, var(--sp-2)) 0;
+    border-inline-end: 1px solid var(--bd);
+    background: var(--chart-bg, var(--bg));
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.dr-tb::-webkit-scrollbar {
+    display: none;
+}
+
+.dr-b {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: clamp(36px, 2vw, 40px);
+    block-size: clamp(36px, 2vw, 40px);
+    min-height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-md);
+    background: none;
+    color: var(--ico);
+}
+
+.dr-b:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+
+.dr-b.on {
+    background: var(--acc-bg);
+    color: var(--acc);
+}
+
+.dr-b:disabled {
+    background: none;
+    opacity: .3;
+    cursor: default;
+}
+
+.dr-b[data-badge]:not([data-badge=""])::after {
+    content: attr(data-badge);
+    position: absolute;
+    inset-block-start: var(--sp-0-5);
+    color: var(--acc);
+    font: 700 9px/10px var(--font);
+}
+
+.dr-sep {
+    flex: none;
+    inline-size: clamp(16px, 2vw, 20px);
+    block-size: 1px;
+    margin: var(--sp-1) 0;
+    background: var(--bd);
+}
+
+/* Floating toolbar for the selected drawing ------------------------------ */
+/* Selection actions follow the active drawing and stay separate from the persistent tool picker.
+   This block holds only the structural/base layout (position, flex flow, hit-test sizing); the
+   visual language (surface, radius, shadow, control height, focus ring) is owned by the --ds-*
+   tokens in design-system.css §7, loaded last so it applies on top of this. Don't add raw colors,
+   radii or px sizes here — add a --ds-* rule instead so Drawing/Alert/Settings stay in sync. */
+.dr-fb {
+    position: absolute;
+    z-index: var(--z-dropdown);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-1);
+    padding: var(--sp-1) var(--sp-1-5);
+}
+
+.dr-fb input[type=color] {
+    inline-size: 26px;
+}
+
+.dr-fb select {
+    padding: var(--sp-0-75);
+    font-size: 0.75rem;
+}
+
+.dr-fbb {
+    display: grid;
+    place-items: center;
+    padding: var(--sp-1);
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--ico);
+}
+
+.dr-fbb:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+}
+
+.dr-float-color {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.dr-float-color .dr-color-panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--sp-2));
+    inset-inline-start: 0;
+    z-index: var(--z-modal-backdrop);
+}
+
+.dr-fb .sw-chip .dr-fb-label { display: none; }
+
+.dr-hint {
+    position: absolute;
+    inset-block-end: 34px;
+    inset-inline-start: calc(var(--dtb) + var(--sp-2-5));
+    z-index: var(--z-dropdown);
+    padding: var(--sp-1-25) var(--sp-2-25);
+    border-radius: var(--r-sm);
+    background: rgba(42, 46, 57, .92);
+    color: var(--mu);
+    font-size: 0.75rem;
+    pointer-events: none;
+}
+
+.dr-ta {
+    position: absolute;
+    z-index: var(--z-menu);
+    min-inline-size: 160px;
+    padding: var(--sp-1-5);
+    border: 1px solid var(--acc);
+    border-radius: var(--r-sm);
+    background: var(--pn);
+    color: var(--tx);
+    outline: 0;
+    resize: both;
+}
+
+/* The drawing settings window is the shared .sw component (components/settings-window.css). */
+
+/* Cursors while a tool is active ------------------------------------------ */
+#cw.dr-draw,
+#cw.dr-draw * {
+    cursor: crosshair !important;
+}
+
+#cw.dr-erase,
+#cw.dr-erase * {
+    cursor: not-allowed !important;
+}
+
+#cw.dr-move,
+#cw.dr-move * {
+    cursor: move !important;
+}
+
+#cw.dr-handle,
+#cw.dr-handle * {
+    cursor: pointer !important;
+}
+
+/* Tablet breakpoint (744px - 1023px) */
+@media (min-width: 744px) and (max-width: 1023px) {
+    .dr-tb {
+        gap: clamp(var(--sp-0-5), 0.7vw, var(--sp-1));
+        padding: clamp(var(--sp-1-5), 1.5vw, var(--sp-2)) 0;
+    }
+    
+    .dr-b {
+        inline-size: clamp(36px, 2.2vw, 40px);
+        block-size: clamp(36px, 2.2vw, 40px);
+    }
+    
+    .dr-sep {
+        inline-size: clamp(14px, 1.5vw, 18px);
+    }
+}
+
+/* Desktop breakpoint (1024px+) */
+@media (min-width: 1024px) {
+    .dr-tb {
+        gap: var(--sp-1);
+        padding: var(--sp-2) 0;
+    }
+    
+    .dr-b {
+        inline-size: 40px;
+        block-size: 40px;
+    }
+    
+    .dr-sep {
+        inline-size: 20px;
+    }
+}
+
+
+} /* @layer components */
+
+/* Mobile drawing rail: keep these overrides in the components layer so they
+   win over the base .dr-tb declarations (the layout layer has lower priority). */
+@layer components {
+  @media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    .dr-tb {
+      inset-block: auto 0;
+      inset-inline: 0;
+      display: none;
+      flex-direction: row;
+      align-items: center;
+      gap: var(--sp-0-5);
+      inline-size: auto;
+      block-size: var(--tb-h, 48px);
+      padding: 0 var(--sp-2);
+      box-sizing: border-box;
+      border-block-start: 1px solid var(--bd);
+      border-inline-end: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    body.m-tools .dr-tb { display: flex; }
+    .dr-b { flex: 0 0 44px; inline-size: 44px; block-size: 44px; }
+    .dr-sep { flex: 0 0 1px; inline-size: 1px; block-size: var(--sp-6); margin: 0 var(--sp-1); }
+  }
+}

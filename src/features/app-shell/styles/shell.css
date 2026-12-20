@@ -1,0 +1,207 @@
+/* ==========================================================================
+   Desktop application shell: Header | Main body | Footer
+
+     +--------------------------------------+------------------+
+     | Chart header (#bar)                  | Watchlist header |  row 1  --hdr-h
+     +-------+------------------------------+ (#hd)            |
+     | Left  | Chart (#cw)                  | Watchlist        |  rows 2-3
+     | 48px  | Chart                        | 300px            |
+     | tools |                              | (#cols, #list)   |
+     +-------+------------------------------+------------------+
+     | Footer (#appFooter): Tehran clock                LOG REG |  row 4  --ftr-h
+     +---------------------------------------------------------+
+
+   The DOM is unchanged, so every id, listener and the phone layout keep working: <body> becomes a grid, and #main and
+   #side span its rows 1-3 with the SAME explicit row tracks (header / column titles / rest), so the chart header (#bar)
+   and the watchlist header (#hd) share row 1 while their parents stay intact. (Not subgrid: #side is a size container,
+   and layout containment turns a subgrid into a plain grid.) The left tool rail is the drawing toolbar (.dr-tb, --dtb wide) inside #cw: a fixed 48px, like TradingView. The watchlist
+   column is a fixed-feel width (--side-default, 300-340px) so its columns stay readable, the chart
+   takes the rest. A dragged watchlist width (inline style from watchlist/panel.js) changes column 2 and nothing else.
+
+   Scope: windows at least 744px wide that are not landscape phones (those keep the phone layout, see mobile.css; the phone breakpoint is 743px). Iframe panes
+   (multi-chart) never get this shell: pane-bootstrap.js drops every rule whose media query mentions pointer/max-height.
+   Layer: components, listed after design-system.css, because that file also sets --dtb for this range and must be outranked.
+   ========================================================================== */
+
+@layer components {
+
+/* Phones: no footer (the bottom tab bar owns that edge); the watchlist title is a desktop-only label. */
+#appFooter { display: none; }
+
+@media (min-width: 744px) and (not ((pointer: coarse) and (max-height: 500px))) {
+
+:root:not(.pane) {
+    --side-default: min(360px, 38vw); /* 360px by default; narrower windows (tablets) keep the chart the majority */ /* watchlist column: TradingView-like, wide enough for logo, symbol, last, change% */
+    --dtb: 40px;                     /* left tool rail: compact fixed width (32px buttons + padding) */
+    --hdr-h: 34px;                   /* header row, as in TradingView */
+    --ftr-h: 22px;                   /* footer row */
+    --bar-h: var(--hdr-h);
+    --cols-h: 24px;                  /* watchlist column titles (Symbol / Last / Chg%) */
+}
+
+body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: var(--hdr-h) var(--cols-h) minmax(0, 1fr) var(--ftr-h);
+    background: var(--bg);
+}
+
+/* Chart side: header on row 1, tool rail + chart on rows 2-3 (#cw hosts both). */
+#main {
+    display: grid;
+    grid-column: 1;
+    grid-row: 1 / 4;
+    grid-template-columns: minmax(0, 1fr);   /* a single column that can shrink: wide content must not stretch the track */
+    grid-template-rows: var(--hdr-h) var(--cols-h) minmax(0, 1fr);
+    min-block-size: 0;
+}
+#main > #bar { --bar-h: var(--hdr-h); grid-row: 1; }
+#main > #cw,
+#main > .mc-wrap { grid-row: 2 / 4; }
+
+/* Watchlist side: its own header on row 1, column titles on row 2, symbol list on row 3. */
+#side {
+    display: grid;
+    grid-column: 2;
+    grid-row: 1 / 4;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--hdr-h) var(--cols-h) minmax(0, 1fr);
+    inline-size: var(--side-default);
+}
+#bar { padding-inline-start: 6px; }
+#side > #hd { grid-row: 1; border-block-end: 0; box-shadow: inset 0 -1px var(--bd); }
+#side > #cols { grid-row: 2; block-size: var(--cols-h); }
+#side > #list { grid-row: 3; min-block-size: 0; }
+
+/* The chart overlays (title, legend, feed notice) were offset for a 56px rail; follow the real rail width instead. */
+/* One shared left edge for title (#tl) and indicator legend (#lg); panes and phones override the variable only. */
+#tl, #lg { --overlay-start: calc(var(--dtb) + var(--sp-3)); }
+#tl { --tl-max: calc(100% - var(--dtb) - 90px); }
+#feedStale:not([hidden]) { inset-inline-start: calc(var(--dtb) + var(--sp-3)); }
+
+/* Watchlist rows: flag, logo, then three equal text columns (symbol, last, change%). The logo has its own track, so the symbol
+   text is a column like the others and widths never depend on name length. The "Symbol" title spans logo + symbol and starts above the logo.
+   (mobile.css keeps its own tracks on phones; this block only applies to the desktop shell.) */
+#cols, .row {
+    --wl-logo-w: 20px;
+    padding-inline-start: 14px; /* Match the phone watchlist gutter. */
+    grid-template-columns: var(--wl-flag-w) var(--wl-logo-w) minmax(0, var(--c1, 1fr)) minmax(0, var(--c2, 1fr)) minmax(0, var(--c3, 1fr));
+}
+.row > .coin-badge { display: grid; grid-column: 2; grid-row: 1; justify-self: center; align-self: center; }
+.row > .nm { grid-column: 3; grid-row: 1; justify-self: stretch; padding-inline-start: 0; text-align: start; }
+.row > .p { grid-column: 4; grid-row: 1; transform: none; }
+.row > .c { grid-column: 5; grid-row: 1; }
+#cols > [aria-hidden="true"] { display: none; }
+#cols > [data-k="s"] { grid-column: 2 / 4; text-align: start; }
+#cols > [data-k="p"] { grid-column: 4; }
+#cols > [data-k="c"] { grid-column: 5; }
+/* Compact rows, as in TradingView. 42px equals the JS ROW constant (bootstrap.js) that the virtual scroller and drag-drop use.
+   Text sizes stay as in design-system.css so numbers keep their familiar readable look. */
+#list .row { height: 42px; }
+#list .row .nm { font-size: 13px; }
+#tfs button { font-size: 13px; }
+.dr-tb .dr-b { inline-size: 32px; block-size: 32px; }
+.dr-tb .dr-b svg { inline-size: 16px; block-size: 16px; }
+
+/* Watchlist header (no title): filters, search and the hide button on one tidy row; every control is 24px high. */
+#hd { block-size: var(--hdr-h); gap: var(--sp-2); padding-inline: var(--sp-2); min-inline-size: 0; overflow: hidden; }
+#hd #flt { flex: none; gap: 2px; padding: 2px; border: 1px solid var(--bd); border-radius: var(--r-md); background: var(--pn); }
+#hd #flt button { min-inline-size: 26px; block-size: 22px; min-block-size: 0; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-sm); background: none; font-size: var(--fs-xs); }
+#hd #flt button:hover { background: var(--pn-hover); }
+#hd #flt button.on { background: var(--acc-bg); color: var(--acc-tx); }
+#hd #searchWrap { flex: 1 1 0; min-inline-size: 0; max-inline-size: none; align-self: center; block-size: 26px; }
+#hd #searchWrap #q { block-size: 26px; min-block-size: 0; padding-inline: var(--sp-2); border: 1px solid var(--bd); border-radius: var(--r-md); background: var(--pn); font-size: var(--fs-xs); }
+#hd #searchWrap #q:focus { border-color: var(--acc); outline: 0; }
+#hd #searchWrap:has(#clearSearch:not([hidden])) #q { padding-inline-end: var(--sp-7); } /* room for the clear button only while it shows */
+#hd .hd-btn { flex: none; inline-size: 26px; block-size: 26px; min-block-size: 0; padding: 0; border: 1px solid var(--bd); border-radius: var(--r-md); background: var(--pn); }
+#hd .hd-btn:hover { background: var(--pn-hover); }
+/* Exchange dropdown button: the one header control that shows text, so it sizes to its label instead of the 26px square. */
+#hd .ex-btn { inline-size: auto; display: inline-flex; align-items: center; gap: var(--sp-1); padding-inline: var(--sp-2); font-size: var(--fs-xs); font-weight: var(--fw-medium); white-space: nowrap; }
+#hd .ex-btn[aria-expanded="true"] { background: var(--acc-bg); color: var(--acc-tx); border-color: var(--acc); }
+#hd .ex-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+#hd .ex-btn[data-busy] { opacity: .6; cursor: progress; }
+
+/* Footer spans both columns, below the tool rail, chart and watchlist. */
+#appFooter {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-4);
+    min-inline-size: 0;
+    padding-inline: 6px;
+    border-block-start: 1px solid var(--bd);
+    background: var(--bg);
+    color: var(--mu);
+    font-size: var(--fs-xs);
+    line-height: 1;
+}
+
+.ftr-clock {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    min-inline-size: 0;
+    white-space: nowrap;
+}
+.ftr-time { color: var(--tx); font-family: var(--font); font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
+.ftr-date { overflow: hidden; text-overflow: ellipsis; }
+
+/* LOG / REG: the same segmented control as the chart settings window (.sw-seg), only smaller. aria-pressed is the single source of state. */
+.ftr-scale {
+    display: inline-flex;
+    flex: none;
+    box-sizing: border-box;
+    block-size: 16px;
+    padding: 1px;
+    border: 1px solid var(--bd);
+    border-radius: var(--r-sm);
+    background: #0a111e;
+}
+.ftr-scale button {
+    min-block-size: 0;
+    min-inline-size: 28px;
+    padding: 0 var(--sp-1-5);
+    border: 0;
+    border-radius: var(--r-xs);
+    background: none;
+    color: var(--mu);
+    font-size: 9px;
+    font-weight: var(--fw-medium);
+    line-height: 12px;
+}
+.ftr-scale button:hover { color: var(--tx); }
+.ftr-scale button[aria-pressed="true"] { background: var(--pn-hover); color: var(--tx-strong); }
+.ftr-scale button:focus-visible { outline: 2px solid var(--acc-tx); outline-offset: 1px; }
+
+/* The toggle moves to body when collapsed; reserve its slot in the chart bar. */
+#side #hd #btnWatch, body.watchlist-hidden > #btnWatch {
+    box-sizing: border-box; inline-size: var(--hdr-h); block-size: var(--hdr-h);
+    min-inline-size: 0; min-block-size: 0; margin: 0; padding: 0;
+    border: 0; border-inline-start: 1px solid var(--bd); border-radius: 0;
+    outline-offset: -2px;
+}
+body.watchlist-hidden > #btnWatch { inset-block-start: 0; inset-inline-end: 0; }
+body.watchlist-hidden #main #bar { padding-inline-end: calc(var(--hdr-h) + 6px); }
+#side #hd {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) var(--hdr-h);
+    gap: 6px; padding-inline: 8px 0;
+}
+#hd #flt { margin: 0; padding: 1px; }
+#hd #searchWrap { inline-size: 100%; }
+@container (max-width: 315px) {
+    #side #hd { gap: 4px; padding-inline-start: 5px; }
+    #hd #flt button { min-inline-size: 22px; padding-inline: 3px; }
+    #hd #exchangeBtn { padding-inline: 5px; gap: 2px; }
+    #hd #searchWrap #q { padding-inline-start: 5px; }
+}
+@container (max-width: 260px) {
+    #side #hd { gap: 3px; padding-inline-start: 3px; }
+    #hd #flt button { min-inline-size: 20px; }
+    #hd #exchangeBtn { padding-inline: 3px; }
+}
+}
+
+
+}

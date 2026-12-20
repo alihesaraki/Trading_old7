@@ -1,0 +1,2 @@
+"use strict";
+(()=>{var i="skel";var a=[90,75,85,60,80,70,88,65,78,72],o=(t,e,r)=>{let n=t.createElement("div");return n.className=e,r!==void 0&&(n.style.width=`${r}%`),n},d=(t,e)=>Array.from({length:t},e);function k(t){let e=o(t,"");e.id=i,e.setAttribute("aria-hidden","true");let r=o(t,"sk-bar");r.append(...d(7,()=>o(t,"sk-pill")));let n=o(t,"sk-main");n.append(r,o(t,"sk-chart"));let l=o(t,"sk-side");return l.append(...a.map(p=>o(t,"sk-row",p))),e.append(n,l),e}function s(t=globalThis.document){!t?.body||t.getElementById(i)||t.body.prepend(k(t))}s();})();

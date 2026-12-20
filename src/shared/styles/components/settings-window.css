@@ -1,0 +1,437 @@
+@layer components {
+
+/* ==========================================================================
+   Settings window (.sw): indicator settings (#iset), drawing settings
+   (.dr-set), chart Settings (#pop) and the alert dialog share this one frame.
+   Every size, colour and state is a --sw-* token below; hosts only choose rows.
+
+     .sw  >  .sw-head  .sw-tabs  .sw-body  .sw-foot
+     .sw-body  >  .sw-section  .sw-row (--stack)  .sw-ctl  .sw-card
+     .sw-chip (colour swatch; its popover is .cpk, see color-picker.css)  .sw-btn  .sw-seg
+
+   JS-only hooks (.ih, .itabs, .icolor-panel, .dr-sh ...) are not styled here.
+   ========================================================================== */
+
+/* ---- 1. Tokens: desktop first, one step up for touch / phones ------------- */
+.sw {
+    --sw-surface: #111a2c;
+    --sw-field: #0a111e;
+    --sw-switch-off: #46546f;
+
+    --sw-width: var(--panel-width-compact);
+    --sw-margin: var(--sp-2);
+    --sw-pad-x: var(--sp-4);
+    --sw-gap: var(--sp-3);
+
+    --sw-head-h: 40px;
+    --sw-tab-h: 26px;
+    --sw-row-h: 34px;
+    --sw-ctl-h: 28px;
+    --sw-ctl-w: 112px;
+    --sw-ctl-px: var(--sp-2);
+    --sw-chip: var(--sw-ctl-h);
+    --sw-switch-w: 32px;
+    --sw-switch-h: 18px;
+
+    --sw-radius: var(--r-lg);
+    --sw-ctl-radius: var(--r-sm);
+
+    --sw-fs: var(--fs-sm);
+    --sw-fs-small: var(--fs-xs);
+    --sw-fs-title: var(--fs-base);
+    --sw-fs-caption: var(--fs-xs);
+}
+
+@media (pointer: coarse), (max-width: 743px) {
+    .sw {
+        --sw-head-h: 48px;
+        --sw-tab-h: 34px;
+        --sw-row-h: 44px;
+        --sw-ctl-h: 36px;
+        --sw-ctl-w: 128px;
+        --sw-switch-w: 42px;
+        --sw-switch-h: 24px;
+        --sw-fs: var(--fs-base);
+        --sw-fs-small: var(--fs-sm);
+    }
+}
+
+/* ---- 2. Frame ---------------------------------------------------------------- */
+.sw {
+    position: absolute;
+    z-index: var(--z-menu-hover);
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: min(var(--sw-width), calc(100% - 2 * var(--sw-margin)));
+    min-inline-size: 0;
+    max-block-size: min(560px, calc(100% - 2 * var(--sw-margin)));
+    overflow: clip; /* rounds the corners without becoming the containing block of the fixed colour popover */
+    border: 1px solid var(--bd);
+    border-radius: var(--sw-radius);
+    background: var(--sw-surface);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+    color: var(--tx);
+    color-scheme: dark;
+    font-size: var(--sw-fs);
+    line-height: 1.4;
+    text-align: start;
+}
+.sw[hidden],
+.sw [hidden] { display: none; }
+
+/* The global touch rule gives every control a 44px minimum; the window sizes its own. */
+.sw :where(button, input, select, textarea) {
+    min-block-size: 0;
+    min-inline-size: 0;
+}
+.sw button { cursor: pointer; font-family: inherit; }
+.sw :where(button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--acc-tx);
+    outline-offset: 1px;
+}
+
+/* Placement is the only host-specific part. */
+#iset.sw { inset-block-start: 40px; inset-inline-start: 54px; }                  /* engine.js moves it beside its legend row */
+.dr-set.sw { inset-block-start: 50px; inset-inline-start: calc(var(--dtb) + 60px); }
+#pop.sw { inset: 0; margin: auto; block-size: fit-content; }                      /* centred; dragging switches to left/top */
+
+/* ---- 3. Head, tabs ----------------------------------------------------------- */
+.sw-head {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    box-sizing: border-box;
+    block-size: var(--sw-head-h);
+    padding: 0 var(--sp-2) 0 var(--sw-pad-x);
+    border-block-end: 1px solid var(--bd);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+.sw-head:active { cursor: grabbing; }
+.sw-head:has(+ .sw-tabs:not([hidden])) { border-block-end-color: transparent; }
+.sw-title {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--tx-strong);
+    font-size: var(--sw-fs-title);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.sw-close {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--sw-ctl-h);
+    block-size: var(--sw-ctl-h);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sw-ctl-radius);
+    background: none;
+    color: var(--ico);
+    font-size: var(--sw-fs);
+    line-height: 1;
+}
+.sw-close:hover { background: var(--pn-hover); color: var(--tx-strong); }
+
+.sw-tabs {
+    display: flex;
+    flex: none;
+    gap: var(--sp-1);
+    padding: 0 var(--sw-pad-x) var(--sp-2);
+    border-block-end: 1px solid var(--bd);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+.sw-tabs[hidden] { display: none; }
+.sw-tab {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    block-size: var(--sw-tab-h);
+    padding: 0 var(--sp-3);
+    border: 0;
+    border-radius: var(--sw-ctl-radius);
+    background: none;
+    color: var(--mu);
+    font-size: var(--sw-fs);
+    line-height: 1;
+    white-space: nowrap;
+}
+.sw-tab:hover { color: var(--tx); }
+.sw-tab.on { background: var(--pn-hover); color: var(--tx-strong); }
+
+/* ---- 4. Body, sections, rows ---------------------------------------------------- */
+.sw-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-block-size: 0;
+    padding: var(--sp-1) var(--sw-pad-x) var(--sp-3);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-color: var(--bd-strong) transparent;
+    scrollbar-width: thin;
+}
+.sw-body[hidden] { display: none; }
+
+.sw-section {
+    margin: var(--sw-gap) 0 var(--sp-0-5);
+    color: var(--mu);
+    font-size: var(--sw-fs-caption);
+    font-weight: 500;
+}
+.sw-section:first-child { margin-block-start: var(--sp-2); }
+
+.sw-row {
+    display: grid;
+    flex: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--sw-gap);
+    box-sizing: border-box;
+    min-block-size: var(--sw-row-h);
+    margin: 0;
+    cursor: default;
+    overflow-wrap: anywhere;
+}
+.sw-row > :is(input, select, .sw-ctl, .sw-color, .sw-seg) { justify-self: end; }
+.sw-row--stack { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-1-5); padding-block: var(--sp-1-5); }
+.sw .sw-row--stack > :is(input, select, textarea, .sw-lv) { inline-size: 100%; justify-self: stretch; }
+
+.sw-ctl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--sp-2);
+    min-inline-size: 0;
+}
+
+/* ---- 5. Fields ------------------------------------------------------------------- */
+/* :where() keeps the base look at zero specificity so host rules can adjust it. */
+:where(.sw) :where(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, textarea) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: 0 var(--sw-ctl-px);
+    border: 1px solid var(--bd);
+    border-radius: var(--sw-ctl-radius);
+    background-color: var(--sw-field);
+    color: var(--tx);
+    font: inherit;
+    font-size: var(--sw-fs);
+    line-height: 1.2;
+    outline: 0;
+}
+:where(.sw) :where(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select) {
+    block-size: var(--sw-ctl-h);
+    inline-size: var(--sw-ctl-w);
+}
+:is(.sw) :is(input[type=number], input[type=text], input[type=datetime-local], select, textarea):hover { border-color: var(--bd-strong); }
+:is(.sw) :is(input[type=number], input[type=text], input[type=datetime-local], select, textarea):focus { border-color: var(--acc); }
+:is(.sw) :is(input, select, textarea)[aria-invalid=true] { border-color: var(--dn); }
+:is(.sw) :is(input, select, textarea):disabled { cursor: not-allowed; opacity: .4; }
+.sw input[type=number] { font-variant-numeric: tabular-nums; text-align: end; }
+.sw textarea { inline-size: 100%; min-block-size: 64px; padding-block: var(--sp-1-5); line-height: 1.4; resize: vertical; }
+
+.sw select {
+    padding-inline-end: var(--sp-6);
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--mu) 50%), linear-gradient(135deg, var(--mu) 50%, transparent 50%);
+    background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+    background-repeat: no-repeat;
+    background-size: 5px 5px;
+    cursor: pointer;
+}
+
+/* Boolean: always a switch, never a native checkbox. */
+.sw input[type=checkbox] {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: var(--sw-switch-w);
+    block-size: var(--sw-switch-h);
+    margin: 0;
+    border-radius: calc(var(--sw-switch-h) / 2);
+    background: var(--sw-switch-off);
+    cursor: pointer;
+}
+.sw input[type=checkbox]::after {
+    content: "";
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 2px;
+    inline-size: calc(var(--sw-switch-h) - 4px);
+    block-size: calc(var(--sw-switch-h) - 4px);
+    border-radius: 50%;
+    background: var(--tx-strong);
+    transition: transform var(--dur-fast);
+}
+.sw input[type=checkbox]:checked { background: var(--acc); }
+.sw input[type=checkbox]:checked::after { transform: translateX(calc(var(--sw-switch-w) - var(--sw-switch-h))); }
+
+/* Segmented choice (price scale: Reg / Log). */
+.sw-seg {
+    display: inline-flex;
+    box-sizing: border-box;
+    block-size: var(--sw-ctl-h);
+    padding: var(--sp-0-5);
+    border: 1px solid var(--bd);
+    border-radius: var(--sw-ctl-radius);
+    background: var(--sw-field);
+}
+.sw-seg label { position: relative; display: flex; cursor: pointer; }
+.sw-seg input { position: absolute; inline-size: 1px; block-size: 1px; opacity: 0; }
+.sw-seg span {
+    display: grid;
+    place-items: center;
+    min-inline-size: 44px;
+    padding-inline: var(--sp-2);
+    border-radius: var(--r-xs);
+    color: var(--mu);
+    font-size: var(--sw-fs-small);
+}
+.sw-seg input:checked + span { background: var(--pn-hover); color: var(--tx-strong); }
+.sw-seg input:focus-visible + span { outline: 2px solid var(--acc-tx); outline-offset: 1px; }
+
+/* Level list (Fibonacci ...): switch left, value and colour right. */
+.sw-lv { display: flex; flex-direction: column; }
+.sw-lv-row { display: flex; align-items: center; gap: var(--sp-2); min-block-size: var(--sw-row-h); }
+.sw-lv-row > input[type=checkbox] { margin-inline-end: auto; }
+
+/* Coordinates (drawings): point | price | time. */
+.sw-coords { display: flex; flex-direction: column; gap: var(--sp-2); padding-block: var(--sp-1-5); }
+.sw-coords-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.7fr);
+    align-items: center;
+    gap: var(--sp-2);
+    color: var(--tx-soft);
+}
+.sw-coords.no-time .sw-coords-row { grid-template-columns: 36px minmax(0, 1fr); }
+.sw-coords-head { color: var(--mu); font-size: var(--sw-fs-caption); font-weight: 500; }
+.sw .sw-coords-row input { inline-size: 100%; padding-inline: var(--sp-1-5); }
+
+/* ---- 6. Colour chip (the floating drawing toolbar uses it too) ------------------------ */
+.sw-color { position: relative; display: inline-flex; align-items: center; }
+.sw-chip {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--sw-chip);
+    block-size: var(--sw-chip);
+    padding: var(--sp-0-75);
+    border: 1px solid var(--bd);
+    border-radius: var(--sw-ctl-radius);
+    background: var(--sw-field);
+}
+.sw-chip:hover { border-color: var(--bd-strong); }
+.sw-chip[aria-expanded=true] { border-color: var(--acc); }
+.sw-chip > i,
+.sw-chip > .icolor-swatch {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    border-radius: var(--r-xs);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+}
+
+/* ---- 7. Footer, buttons ------------------------------------------------------------ */
+.sw-foot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+    box-sizing: border-box;
+    padding: var(--sp-2) var(--sw-pad-x);
+    border-block-start: 1px solid var(--bd);
+}
+.sw-foot > .sw-btn--primary { margin-inline-start: auto; }
+
+.sw-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-1-5);
+    box-sizing: border-box;
+    block-size: var(--sw-ctl-h);
+    padding: 0 var(--sp-3);
+    border: 1px solid var(--bd);
+    border-radius: var(--sw-ctl-radius);
+    background: none;
+    color: var(--tx);
+    font-size: var(--sw-fs-small);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+}
+.sw-btn:hover { background: var(--pn-hover); color: var(--tx-strong); }
+.sw-btn--primary { border-color: var(--acc); background: var(--acc); color: var(--tx-strong); }
+.sw-btn--primary:hover { border-color: var(--acc-hover); background: var(--acc-hover); }
+.sw-btn--quiet { border-color: transparent; color: var(--mu); }
+.sw-btn--quiet:hover { color: var(--tx); }
+
+/* ---- 8. Alerts tab: notes, cards, actions ---------------------------------------------- */
+.sw-alerts { gap: var(--sp-2-5); padding-block: var(--sp-3); }
+.sw-note { color: var(--mu); font-size: var(--sw-fs-small); }
+.sw-note--error { color: var(--dn); overflow-wrap: anywhere; }
+.sw-note:empty { display: none; }
+.sw-list { display: flex; flex-direction: column; gap: var(--sp-1-5); }
+.sw-list:empty { display: none; }
+.sw-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.sw-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--sp-2);
+    row-gap: var(--sp-0-5);
+    padding: var(--sp-2) var(--sp-2-5);
+    border: 1px solid var(--bd);
+    border-radius: var(--sw-ctl-radius);
+    font-size: var(--sw-fs-small);
+}
+.sw-card > :not(button) { grid-column: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.sw-card > b { color: var(--tx); font-weight: 600; }
+.sw-card > :is(span, small) { color: var(--tx); }
+.sw-card > :is(span, small) + :is(span, small) { color: var(--mu); }
+.sw-card > button { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+
+/* ---- 9. Phones: the window floats centred above a dimmed page -------------------------- */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    .sw {
+        --room-w: calc(100vw - var(--nav-l) - var(--safe-right) - var(--sp-4));
+        --room-h: calc(100dvh - var(--safe-top) - var(--nav-b) - var(--sp-4));
+        --dx: max(0px, calc(var(--room-w) / 2 - 50%));
+        --dy: max(0px, calc(var(--room-h) / 2 - 50%));
+        position: fixed;
+        z-index: var(--z-panel-controls);
+        inset: calc(var(--safe-top) + var(--sp-2)) calc(var(--safe-right) + var(--sp-2)) calc(var(--nav-b) + var(--sp-2)) calc(var(--nav-l) + var(--sp-2));
+        margin: auto;
+        inline-size: min(340px, var(--room-w));
+        block-size: fit-content;
+        max-block-size: min(520px, var(--room-h));
+        translate: clamp(calc(-1 * var(--dx)), var(--move-x, 0px), var(--dx)) clamp(calc(-1 * var(--dy)), var(--move-y, 0px), var(--dy)); /* dragged by mobile-nav.js */
+        box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55);
+    }
+    /* iOS zooms into fields below 16px. */
+    :is(.sw) :is(input:not([type=checkbox], [type=radio], [type=range]), select, textarea) { font-size: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sw *, .sw *::before, .sw *::after { transition: none; }
+}
+
+}

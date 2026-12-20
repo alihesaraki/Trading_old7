@@ -1,0 +1,34 @@
+/* Watchlist flags: the only stylesheet for the row flag, the header filter glyphs and the colour picker.
+   A flag is a glyph coloured by --flag (green = up colour, red = down colour); no --flag means "unflagged" and reads as muted.
+   Unlayered on purpose, so it is the last word on these elements; keep every flag rule here. */
+.fl.g, #flt .g, .flag-choice.g { --flag: var(--up); }
+.fl.r, #flt .r, .flag-choice.r { --flag: var(--dn); }
+
+.fl svg, #flt svg, .flag-choice svg { inline-size: 12px; block-size: 12px; }
+#hd #flt button.g, #hd #flt button.r { color: var(--flag); } /* stays coloured while the filter is active */
+
+/* Row flag: occupies the grid's flag track, shown on hover, focus, touch, or when set. */
+.fl {
+  position: relative; display: grid; place-items: center; align-self: stretch; justify-self: start;
+  inline-size: var(--wl-flag-w); min-inline-size: 0; padding: 0; border: 0; background: none;
+  color: var(--flag, var(--mu)); opacity: 0;
+}
+.fl::after { content: ""; position: absolute; inset: -4px -6px; } /* tap area larger than the glyph */
+@media (hover: hover) { .fl:hover { color: var(--flag, var(--tx)); } }
+.row:hover .fl, .fl:focus-visible, .fl.g, .fl.r { opacity: 1; }
+@media (hover: none) { .fl { opacity: .5; } .fl.g, .fl.r { opacity: 1; } }
+
+/* Colour picker */
+#flpick {
+  position: fixed; z-index: var(--z-panel-dropdown); display: flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--bd-strong); border-radius: var(--r-sm); background: var(--bg); box-shadow: var(--shadow-lg);
+}
+#flpick .flag-choice {
+  display: grid; place-items: center; inline-size: 24px; block-size: 24px; padding: 0; border: 0;
+  border-radius: var(--r-xs); background: none; color: var(--flag, var(--mu));
+}
+#flpick .flag-choice:hover, #flpick .flag-choice[aria-pressed="true"] { background: var(--pn-hover); }
+#flpick .flag-choice.none:hover { color: var(--tx); }
+@media (pointer: coarse) { #flpick .flag-choice { inline-size: 44px; block-size: 44px; } }
+
+.fl:focus-visible, .flag-choice:focus-visible { outline: 1px solid var(--acc); outline-offset: 1px; }

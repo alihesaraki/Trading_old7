@@ -1,0 +1,459 @@
+@layer layout {
+  /* Feed-status notice: bottom-left, just above the time axis, so it never covers the title or the indicator legend. */
+  #feedStale:not([hidden]) {
+    position: absolute;
+    bottom: 34px;
+    inset-inline-start: clamp(8px, 2vw, 16px);
+    z-index: var(--z-overlay);
+    padding: var(--sp-0) var(--sp-2);
+    border-radius: var(--r-xs);
+    background: var(--chart-bg, #09101c);
+    color: var(--dn);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  @media (min-width: 744px) {
+    #feedStale:not([hidden]) {
+      inset-inline-start: calc(clamp(44px, 5vw, 50px) + var(--sp-2));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    #feedStale:not([hidden]) {
+      inset-inline-start: calc(56px + var(--sp-3));
+    }
+  }
+  #cw {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Chart layers share the same plot box; responsive offset for drawing rail. */
+  #chart,
+  #osep,
+  #olb {
+    position: absolute;
+    inset: 0 0 0 var(--dtb);
+  }
+
+  /* The separator layer ignores pointer input except for its narrow resize handles. */
+  #osep {
+    z-index: var(--z-separator);
+    pointer-events: none;
+  }
+
+  #osep i {
+    position: absolute;
+    inset-inline: 0;
+    border-block-start: 1px solid var(--bd);
+  }
+  #osep i.osc-resize {
+    height: clamp(28px, 5vw, 44px);
+    margin-block-start: calc(clamp(28px, 5vw, 44px) / -2);
+    border: 0;
+    pointer-events: auto;
+    cursor: row-resize;
+    touch-action: none;
+  }
+  #osep i.osc-resize::after {
+    content: ''; position: absolute; inset-block-start: calc(clamp(28px, 5vw, 44px) / 2 - 1px); inset-inline: 0; height: 2px;
+    background: var(--bd); opacity: .9;
+  }
+  /* Touch: keep the 2px visible line centered within the grab area on mobile. */
+  @media (pointer: coarse), (max-width: 743px) {
+    #osep i.osc-resize { height: 28px; margin-block-start: -14px; }
+  }
+
+  @media (min-width: 1024px) {
+    #osep i.osc-resize { height: 44px; margin-block-start: -22px; }
+  }
+  body.resizing-oscillator { cursor: row-resize; user-select: none; }
+
+  /* Value badges are visual overlays, never chart hit targets; the controller owns the pointer gestures. */
+  #olb {
+    z-index: var(--z-overlay-badge);
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .olb {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    display: none;
+    border-radius: 3px 0 0 3px;
+    color: var(--tx-strong);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  /* Chart header (TradingView status line): symbol name + chart value + bar change */
+  #tl {
+    position: absolute;
+    inset-block-start: clamp(4px, 1.5vw, 8px);
+    inset-inline-start: var(--overlay-start, 12px);
+    z-index: var(--z-chart-header);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: clamp(4px, 1vw, 8px);
+    row-gap: var(--sp-0);
+    max-width: var(--tl-max, calc(100% - 90px));
+    line-height: 26px;
+    pointer-events: none;
+  }
+
+  #tl [hidden] { display: none; }
+
+  #ttl {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 1.0385rem; /* 13.5px: the root font size is 13px */
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #hv {
+    min-width: 0;
+    font-size: 0.9231rem; /* 12px */
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .hv-wrap {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: var(--sp-2);
+  }
+
+  .hv-i { display: inline-flex; gap: var(--sp-1); }
+
+  /* Indicator legend */
+  #lg {
+    position: absolute;
+    inset-block-start: var(--lg-top, clamp(20px, 4vw, 28px));
+    inset-inline-start: var(--overlay-start, 12px);
+    --legend-row-h: 22px;
+    z-index: var(--z-chart-header);
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-width: clamp(50%, 70vw, 80%);
+    font-size: 0.9231rem; /* 12px, same as the status line values */
+    pointer-events: none;
+  }
+
+  @media (min-width: 1024px) {
+    #lg { max-width: 70%; }
+  }
+  @media (min-width: 744px) and (max-width: 1023px) {
+    #lg { max-width: clamp(50%, 60vw, 70%); }
+  }
+
+  .lh {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    padding: 0;
+    border-radius: var(--r-xs);
+    background: transparent;
+    pointer-events: auto;
+  }
+
+  .lh button {
+    display: grid;
+    place-items: center;
+    width: var(--legend-row-h);
+    min-width: 0;
+    height: var(--legend-row-h);
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--mu);
+    cursor: pointer;
+    box-sizing: border-box;
+  }
+
+  .lh button:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+  }
+
+  .lh button svg {
+    display: block;
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .lr {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    block-size: var(--legend-row-h, 20px);
+    padding: 0 var(--sp-1);
+    border-radius: var(--r-sm);
+    background: transparent;
+    transition: background var(--dur-fast);
+    pointer-events: auto;
+  }
+
+  .lr b {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 16em; /* a very long indicator label is cut instead of pushing the values and buttons out of the legend */
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lr:hover, .lr:focus-within { background: rgb(18 26 43 / .85); }
+  .lr b { font-weight: var(--fw-medium); letter-spacing: .01em; }
+  .lv { color: var(--mu); }
+  .lr.off b {
+    opacity: .4;
+    text-decoration: line-through;
+  }
+  .lr.off .lv { opacity: .4; }
+
+  .lv {
+    min-width: 0;
+    overflow: hidden;
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lb {
+    flex: none;
+    display: flex;
+    gap: 0;
+    opacity: 1; /* touch screens have no hover, so the buttons stay visible there */
+  }
+  .lb button svg { width: 13px; height: 13px; }
+  /* Hover-reveal only where a real hover exists (also inside multi-chart panes, which never get the desktop media block). */
+  @media (hover: hover) and (pointer: fine) {
+    .lb { opacity: 0; pointer-events: none; transition: opacity var(--dur-fast); }
+    .lr:hover .lb, .lr:focus-within .lb { opacity: 1; pointer-events: auto; }
+  }
+
+  .lb button {
+    display: inline-grid;
+    place-items: center;
+    min-width: var(--legend-row-h);
+    height: var(--legend-row-h);
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: none;
+    color: var(--mu);
+    font-size: var(--fs-xs);
+    line-height: 1;
+  }
+
+  /* Keyboard focus is visible on every legend control (the dark chip background hides the default offset ring). */
+  .lb button:focus-visible,
+  .lh button:focus-visible {
+    outline: 2px solid var(--acc);
+    outline-offset: -1px;
+  }
+
+  .lb button:hover {
+    background: var(--pn-hover);
+    color: var(--tx);
+  }
+
+  /* Candle countdown tag on the price axis */
+  #cd {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 2px;
+    height: 32px;
+    justify-content: center;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+    z-index: var(--z-countdown);
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1px;
+    width: max-content;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 1px;
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-sm);
+    background: rgba(30, 34, 45, .94);
+    color: var(--tx);
+    font: 600 10px/13px var(--font);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #cdPrice,
+  #cdTime {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+
+  #cdPrice {
+    font-weight: 700;
+  }
+
+  #cdTime {
+    padding-block-start: 1px;
+    border-block-start: 1px solid rgba(120, 123, 134, .24);
+    font-size: 10px;
+    line-height: 12px;
+    opacity: .9;
+  }
+
+  #cdTime { font-size: min(10px, 1em); }
+
+  /* Loading badge */
+  #ld {
+    position: absolute;
+    inset-block-end: 40px;
+    inset-inline-start: 54px;
+    z-index: var(--z-countdown);
+    display: none;
+    padding: var(--sp-1) var(--sp-2);
+    border-radius: var(--r-sm);
+    background: var(--pn);
+    color: var(--mu);
+    font-size: var(--fs-xs);
+    pointer-events: none;
+  }
+
+  /* Reset chart / jump to latest */
+  #jumpNow {
+    position: absolute;
+    inset-inline-end: clamp(32px, 5vw, 64px);
+    inset-block-end: clamp(8px, 2vw, 12px);
+    z-index: var(--z-overlay);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(32px, 3vw, 44px);
+    height: clamp(32px, 3vw, 44px);
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0;
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--r-md);
+    background: rgba(30, 34, 45, .9);
+    color: var(--ico);
+    box-shadow: var(--shadow);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity var(--dur-base) ease, transform var(--dur-base) ease, background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+  }
+
+  /* Laptop / desktop with a mouse: a compact 28px button (touch screens keep the larger target above). */
+  @media (min-width: 744px) and (pointer: fine) {
+    #jumpNow {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+      inset-inline-end: 56px;
+    }
+
+    #cw #jumpNow svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  #jumpNow:disabled {
+    opacity: 0;
+    transform: translateX(var(--sp-2));
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--dur-base) ease, transform var(--dur-base) ease, visibility 0s var(--dur-base);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #jumpNow, #jumpNow:disabled { transition: none; }
+  }
+
+  #jumpNow svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #jumpNow:hover,
+  #jumpNow:focus-visible {
+    border-color: var(--acc);
+    color: var(--tx-strong);
+  }
+
+  #jumpNow:active {
+    transform: scale(.94);
+  }
+
+
+  /* Crosshair price / oscillator label on the right axis */
+  .chl { position: absolute; inset-inline-end: 0; z-index: var(--z-chart-header); inline-size: max-content; height: var(--sp-5); box-sizing: border-box; padding: 0 1px; background: var(--bd); color: var(--tx-strong); font: 600 10px/var(--sp-5) var(--font); font-variant-numeric: tabular-nums; text-align: center; pointer-events: none; }
+  .chl[hidden] { display: none; }
+
+  /* Hides the main price axis inside oscillator panes (RSI / DMI draw their own labels there) */
+  .axmask { position: absolute; inset-inline-end: 0; z-index: var(--z-axis-mask); box-sizing: border-box; border-inline-start: 1px solid var(--bd); background: var(--chart-bg, var(--bg)); pointer-events: none; }
+  .axmask[hidden] { display: none; }
+
+
+  /* Chart "+" button (src/chart/plus-button.js): follows the mouse height at the right edge of the plot; it never takes part in chart gestures. */
+  #chartPlus {
+    position: absolute;
+    z-index: var(--z-chart-header);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid var(--bd);
+    border-radius: 50%;
+    background: var(--pn);
+    color: var(--tx);
+    cursor: pointer;
+  }
+  #chartPlus[hidden] { display: none; }
+  #chartPlus:hover { background: var(--pn-hover); border-color: var(--acc); }
+  #chartPlus:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+  /* Keep the floating control compact on phones as well. */
+  @media (hover: none), (pointer: coarse) {
+    /* A 14px mark with no ring; the invisible overlay keeps it tappable. min-* cancels the global touch minimum. */
+    #chartPlus { width: 14px; height: 14px; min-width: 0; min-height: 0; border: 0; border-radius: 3px; background: var(--pn-hover); }
+    #chartPlus svg { width: var(--sp-3); height: var(--sp-3); }
+    #chartPlus::after { content: ""; position: absolute; inset: calc(var(--sp-3) * -1) 0 calc(var(--sp-3) * -1) -14px; }
+  }
+}

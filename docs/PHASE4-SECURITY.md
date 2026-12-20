@@ -1,0 +1,14 @@
+# Phase 4 — defensive security review
+
+Scope: local project, public market data, static UI and Node development server. No production access, penetration testing or assurance of absence of flaws.
+
+- 4.01 / 4.12: boundary checks and regression tests for proxy, exchange records and shared request budget. Run `npm test`, `npm run test:e2e`, both builds, lint, syntax, integrity, registry and distribution checks before release.
+- 4.02 / 4.08: local proxy forwards GET for three public market paths to a fixed HTTPS origin, omits credentials and rejects redirects. Tests mock forwarding. Local server binds loopback, limits file access and methods. Not a private account gateway; do not expose it as one.
+- 4.03: npm audit reported zero known advisories for the lockfile at review time. Repeat after dependency updates. Separately checked the npm 5.3.0 chart distribution against CDN_INTEGRITY and the customized local library against the original project archive and LIB_INTEGRITY. Integrity does not establish security of library code. See VENDOR_LIBRARY.md.
+- 4.04: sampled client code and public API flow require no private API credentials. Keep private credentials out of JS, browser storage, URLs, logs and Pages artifacts. No repository history or CI secret inventory review.
+- 4.05–4.07: Bitunix REST/live adapters restrict market labels, numeric types and malformed data. Keep display text in DOM text nodes (`h`, `textContent`); `esc` is for HTML text, not URLs, CSS or script. Reviewed shared helpers and selected alert rendering; not all HTML sinks. No direct eval/new Function matches in application JS scan. Preserve script CSP and disabled inline event attributes.
+- 4.09: WSS data paths reject non-text or over 2,097,152 UTF-16 code units before JSON parsing (Bitunix decoder and Binance socket handler). This is not a transport byte limit. Verify future exchange batch sizes before changing limits. Symbol grammar allows Unicode letters/numbers and internal dot, underscore or dash, up to 64 code units.
+- 4.10: only validated fields of the shared Binance budget are restored. Treat alerts, drawings and preferences as local, untrusted, non-secret data; localStorage/IndexedDB are not encrypted vaults. No storage migration.
+- 4.11: local Node headers include same-origin framing/resource limits, nosniff, no-referrer and permissions restrictions. Static deployments do not inherit Node headers or the proxy. Configure equivalent headers on the production host, enforce HTTPS and confirm the proxy route separately. Meta CSP cannot enforce frame-ancestors. Verify actual response headers after deployment.
+
+Release checks: 425 tests and 88 browser checks passed locally. Production configuration, live exchange behavior, sustained load and exhaustive source review remain outside these results.

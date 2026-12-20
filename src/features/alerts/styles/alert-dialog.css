@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Create / edit alert dialog (.al-create-dialog.sw)
+
+   The frame, head, tabs, rows, fields, switches and buttons come from the shared
+   .sw window (shared/styles/components/settings-window.css). This file only holds what
+   is specific to this dialog, for every screen size: placement, the one-column row
+   grid, the price-type picker, the summary / preview boxes, the notification rows.
+   Loaded after settings-window.css so these rules win at equal specificity.
+   ========================================================================== */
+
+@layer components {
+
+/* ---- Backdrop and frame ----------------------------------------------------- */
+.al-create-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: var(--sp-4);
+    background: rgba(8, 10, 16, .6);
+    color: var(--tx);
+}
+.al-create-dialog.sw {
+    --al-field-w: 168px;                         /* every control column has this width */
+    --sw-width: 380px;
+    position: relative;                          /* sits in the backdrop's flex centre, not out of flow */
+    inline-size: min(var(--sw-width), 100%);
+    max-block-size: min(600px, 100%);
+}
+.al-create-dialog:focus { outline: 0; }
+.al-create-dialog .sw-body { gap: 0; }
+.al-create-dialog .sw-body > * { flex-shrink: 0; }
+.al-create-dialog .alert-symbol { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-create-dialog .sw-close { margin-inline-start: auto; flex: none; }
+
+/* ---- Rows: label on the left, control column of one width on the right ------- */
+.al-create-dialog .sw-row,
+.al-create-dialog .sw-row--stack:has(> select) {
+    grid-template-columns: minmax(0, 1fr) var(--al-field-w);
+    row-gap: 0;
+    padding-block: var(--sp-0-5);
+}
+.al-create-dialog .sw-row > :is(input:not([type=checkbox]), select) { inline-size: 100%; justify-self: stretch; }
+.al-create-dialog .sw-row:has(> input[type=checkbox]) { grid-template-columns: minmax(0, 1fr) auto; }
+.al-create-dialog .sw-row > label { color: var(--mu); }
+.al-create-dialog .sw-row:has(> input[type=checkbox]) > label { color: var(--tx); }
+.al-create-dialog .sw-row > :is(input, select)[type=text],
+.al-create-dialog .sw-row > input[inputmode=decimal] { font-variant-numeric: tabular-nums; }
+.al-create-dialog .sw-row > input[inputmode=decimal] { font-weight: 600; text-align: end; }
+.al-create-dialog .sw-row--stack:not(:has(> select)) { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-1-5); }
+
+/* ---- Alert type picker: three equal segments ---------------------------------- */
+.al-create-dialog .alert-types {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--sp-1);
+    margin-block: var(--sp-1) var(--sp-2);
+    padding: var(--sp-0-5);
+    overflow: visible;
+    border: 1px solid var(--bd-strong);
+    border-radius: var(--sw-ctl-radius);
+    background: var(--sw-field);
+}
+.al-create-dialog .alert-types[hidden] { display: none; }
+.al-create-dialog .alert-types .sw-tab { inline-size: 100%; min-inline-size: 0; padding-inline: var(--sp-1); border-radius: var(--r-sm); }
+.al-create-dialog .alert-types .sw-tab.on { background: var(--acc); color: var(--tx-strong); }
+.al-create-dialog .alert-types .sw-tab:focus-visible { outline-offset: -2px; }
+
+/* ---- Summary, preview, placeholders ------------------------------------------- */
+.alert-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-1);
+    margin-block: var(--sp-2) 0;
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--sw-ctl-radius);
+    background: var(--sw-field);
+    font-size: var(--sw-fs-small);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.alert-preview .sw-section { margin: 0; }
+.alert-chips { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin-block: var(--sp-2) 0; }
+.alert-chips .sw-btn { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.al-create-dialog .sw-body > textarea + .alert-chips { margin-block-start: var(--sp-2); }
+
+/* ---- Notification rows ----------------------------------------------------------- */
+.alert-channel { display: flex; flex-direction: column; gap: var(--sp-0-5); min-inline-size: 0; }
+.al-channel-name { color: var(--tx); }
+.al-create-dialog .sw-ctl { justify-content: space-between; margin-block-end: var(--sp-1); }
+.al-create-dialog .sw-ctl > select { flex: 1 1 auto; inline-size: auto; }
+
+/* ---- Error line and footer ------------------------------------------------------- */
+.alert-error:not(:empty) { padding: var(--sp-1) var(--sw-pad-x); }
+
+/* ---- Phones: tighter frame, one 8px rhythm -------------------------------------- */
+@media (max-width: 743px), (pointer: coarse) and (max-height: 500px) {
+    .al-create-backdrop { padding: 0; background: transparent; }  /* .sw dims the page itself on phones */
+    .al-create-dialog.sw {
+        --al-field-w: 148px;
+        --sw-width: 340px;
+        --sw-head-h: 40px;
+        --sw-tab-h: 28px;
+        --sw-row-h: 36px;
+        --sw-ctl-h: 32px;
+        --sw-pad-x: var(--sp-3);
+        --sw-switch-w: 36px;
+        --sw-switch-h: 20px;
+        --sw-fs: 0.8125rem;
+        --sw-fs-small: 0.75rem;
+        position: fixed;
+        inline-size: min(var(--sw-width), var(--room-w));
+        max-block-size: min(480px, var(--room-h), 72dvh);
+    }
+    .al-create-dialog .alert-types .sw-tab { block-size: var(--sw-tab-h); }
+    .al-create-dialog .sw-body { padding-block: var(--sp-1) var(--sp-2); }
+    .alert-preview { padding: var(--sp-2); }
+    .al-create-dialog .sw-foot { padding-block: var(--sp-2); }
+}
+
+}

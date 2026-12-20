@@ -1,0 +1,33 @@
+name: Live Bitunix and fixed-history checks
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Verify deployed Pages and Bitunix market files
+        run: node scripts/check-live-pages.mjs
+      - name: Two five-minute exchange connections with fresh data
+        if: ${{ !cancelled() }}
+        run: node scripts/live-bitunix.mjs 300
+  memory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Exercise 12 chart and indicator cycles with fixed history
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pages-browser" --no-audit --no-fund playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/pages-browser/node_modules" CHROME_PATH="$(command -v google-chrome)" node tests/e2e/stability.e2e.cjs --fixed
